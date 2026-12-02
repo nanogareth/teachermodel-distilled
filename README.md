@@ -5,8 +5,8 @@ The standard is written as readable files, a deterministic engine enforces it, a
 
 I built a system to run instructor clearance in my own work, then rebuilt it here on generated data so anyone can
 inspect it. The original has been in use since 2025 with 14 instructors, in a separate private repository that shares
-no data with this one. Every screenshot below comes from this repository's code, on 26 simulated weeks with 15 generated
-instructors.
+no data with this one. Nothing real has run on this rebuild, by design. Every screenshot below comes from this
+repository's code, run over 26 simulated weeks with 15 generated instructors.
 
 ![The clearance matrix: one row per instructor, one column per unit and delivery mode](docs/images/clearance-matrix.png)
 
@@ -20,8 +20,8 @@ The clearance matrix answers the question a programme asks first. Each cell is a
 and one delivery mode, with its expiry and the two people who made it (above).
 
 To be cleared, an instructor needs at least two observations by two different calibrated observers, one of them a full
-lead delivery, and a passed dry run. No domain may average below 2, and the overall mean must reach 3. A clearance lasts
-12 months.
+observation of a lead delivery, and a passed dry run for that unit and mode. No domain may average below 2, and the
+overall mean must reach 3. A clearance lasts 12 months.
 
 **Read:** [`standards/rules.yaml`](standards/rules.yaml) holds these values, and `clearance_check` in
 [`src/teachermodel/rules.py`](src/teachermodel/rules.py) applies them.
@@ -61,9 +61,9 @@ and they renew every six months. Each quarter, 10% of live observations are scor
 
 ### 5. Results lead to coaching
 
-Lab results arrive as aggregates per delivery, so no learner is identified. Two deliveries running 10 points or more below
-baseline raise a quality trigger, and only for classes of 15 or more. A trigger intensifies coaching from quarterly to
-monthly. It never benches anyone by itself.
+Lab results arrive as aggregates per delivery, so no learner is identified. Two deliveries in a row scoring 10 points or
+more below the cohort baseline raise a quality trigger. A delivery with fewer than 15 learners assessed is not counted. A
+trigger intensifies coaching from quarterly to monthly. It never benches anyone by itself.
 
 ![The quality review: an instructor's deliveries against baseline, with the triggers raised](docs/images/quality-review.png)
 
@@ -87,7 +87,9 @@ Take the two observers a clearance needs. It is the shortest way to see how the 
 
 1. **The finding:** [the evidence summary](docs/evidence/2026-10-23-ttt-evidence-summary.md) reports that a second
    observer adds more reliability than a second lesson with the same observer (Ho & Kane 2013).
-2. **The policy:** [decision 0002](docs/decisions/0002-strong-evidence-only.md) sets how evidence may change a rule.
+2. **The policy:** [decision 0002](docs/decisions/0002-strong-evidence-only.md) lets only findings rated strong change a
+   rule. This finding was adopted as strong, then re-graded moderate on 3 November 2026, and the evidence summary records
+   that the observation, calibration and audit rules do not yet meet decision 0002.
 3. **The value:** `min_distinct_observers: 2` in [`standards/rules.yaml`](standards/rules.yaml).
 4. **The enforcement:** `clearance_check` in [`src/teachermodel/rules.py`](src/teachermodel/rules.py), a pure function
    with no model in the path.
@@ -103,7 +105,7 @@ Take the two observers a clearance needs. It is the shortest way to see how the 
 | [`standards/workflows/`](standards/workflows/) | One file per workflow: onboarding, observation, dry run, clearance, calibration, audit, coaching, quality, bench | [`clearance.yaml`](standards/workflows/clearance.yaml) |
 | [`src/teachermodel/`](src/teachermodel/) | The rules engine, command line, sign-off pages and views | [`rules.py`](src/teachermodel/rules.py) |
 | [`contracts/`](contracts/) | JSON Schemas for every event and import | [`staffing-check.schema.json`](contracts/staffing-check.schema.json) |
-| [`tests/`](tests/) | 2,556 tests | [`test_rules.py`](tests/test_rules.py) |
+| [`tests/`](tests/) | 2,539 tests | [`test_rules.py`](tests/test_rules.py) |
 | [`docs/decisions/`](docs/decisions/) | 34 decision records, each with its context and reasons | [0002](docs/decisions/0002-strong-evidence-only.md), [0005](docs/decisions/0005-performance-management-separation.md) |
 | [`docs/evidence/`](docs/evidence/) | The research behind the rules, graded | [Evidence summary](docs/evidence/2026-10-23-ttt-evidence-summary.md) |
 | [`docs/train-the-trainer/`](docs/train-the-trainer/) | Five 90-minute sessions with run sheets and learner guides, each ending in recorded evidence | [Course design](docs/train-the-trainer/DESIGN.md) |
@@ -120,10 +122,12 @@ teachermodel validate
 py -m pytest tests/test_rules.py
 ```
 
+The last line runs the rules alone. The full suite, `py -m pytest`, took about 19 minutes on one process when last timed.
+
 To build the demo store and rebuild every screenshot above (about 25 minutes the first time):
 
 ```powershell
-py -m pip install playwright; py -m playwright install chromium
+py -m pip install -e ".[browser]"; py -m playwright install chromium
 py scripts/capture_screenshots.py
 ```
 
@@ -136,10 +140,13 @@ Personal data (names, evidence notes, recording links) never enters git. It live
 tree, set by `TEACHERMODEL_PRIVATE_DIR` ([decision 0006](docs/decisions/0006-private-store-location-and-backup.md)). The
 event log carries references only, and pages and views show instructor ids, never names.
 
+The plan and several decisions list what a live deployment would still need, such as IT setup and legal review. They
+describe that deployment, not work under way here.
+
 ## How it was built
 
-Built with Claude Code. I set the design and made the decisions, which the decision records name; the tests and the rules
-engine check the result. Models may help people prepare and find evidence, but they never score, clear or decide.
+Built with Claude Code. I set the design and made the decisions, which the decision records name; the tests check the
+result. Models may help people prepare and find evidence, but they never score, clear or decide.
 
 ## Licence
 
