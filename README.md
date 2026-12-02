@@ -4,9 +4,9 @@ A system for deciding who is ready to teach a technical session, on what evidenc
 The standard is written as readable files, a deterministic engine enforces it, and people make every decision.
 
 I built a system to run instructor clearance in my own work, then rebuilt it here on generated data so anyone can
-inspect it. The original has been in use since 2025 with 14 instructors, in a separate private repository that shares
-no data with this one. Nothing real has run on this rebuild, by design. Every screenshot below comes from this
-repository's code, run over 26 simulated weeks with 15 generated instructors.
+inspect it. I have run instructor clearance this way since 2025, with 14 instructors; the system that now runs it is
+in a separate private repository that shares no data with this one. Nothing real has run on this rebuild, by design.
+Every screenshot below comes from this repository's code, run over 26 simulated weeks with 15 generated instructors.
 
 ![The clearance matrix: one row per instructor, one column per unit and delivery mode](docs/images/clearance-matrix.png)
 
